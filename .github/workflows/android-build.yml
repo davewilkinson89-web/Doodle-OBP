@@ -1,0 +1,34 @@
+name: Android checks and APK build
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify Android project exists
+        run: test -f settings.gradle.kts || test -f settings.gradle
+      - name: Test and build
+        run: |
+          if [ -f gradlew ]; then
+            bash gradlew testDebugUnitTest lintDebug assembleDebug
+          else
+            gradle testDebugUnitTest lintDebug assembleDebug
+          fi
+      - name: Publish test APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)
+          test -n "$APK"
+          cp "$APK" "Doodle-OBP-build-${GITHUB_RUN_NUMBER}.apk"
+          gh release create "playtest-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "Doodle-OBP-build-${GITHUB_RUN_NUMBER}.apk" --target "$GITHUB_SHA" --prerelease --title "Doodle OBP build ${GITHUB_RUN_NUMBER}" --notes "Debug APK; commit $GITHUB_SHA. Unit tests and lint passed."
