@@ -22,7 +22,12 @@ class MainActivity:Activity(){
  fun row(vararg entries:Pair<String,()->Unit>){val r=LinearLayout(this);for((label,action) in entries)r.addView(Button(this).apply{text=label;isAllCaps=false;setOnClickListener{action()}},LinearLayout.LayoutParams(0,-2,1f));root.addView(r)}
  val top=LinearLayout(this)
  fun control(label:String,desc:String,action:()->Unit){top.addView(Button(this).apply{text=label;contentDescription=desc;setOnClickListener{action()}},LinearLayout.LayoutParams(0,-2,1f))}
- control("↶","Undo"){board.undo()};control("↷","Redo"){board.redo()};control("⛶","Reset view (does not clear drawing)"){board.resetZoom()}
+ control("↶","Undo"){board.undo()};control("↷","Redo"){board.redo()};top.addView(object:View(this){
+ init{contentDescription="Reset view (does not clear drawing)";isClickable=true;isFocusable=true;setOnClickListener{board.resetZoom()}}
+ override fun onDraw(c:Canvas){super.onDraw(c);val d=resources.displayMetrics.density;val p=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=Color.WHITE;style=Paint.Style.STROKE;strokeWidth=2*d;strokeCap=Paint.Cap.ROUND;strokeJoin=Paint.Join.ROUND};val x=width/2f;val y=height/2f;val a=10*d;val b=4*d
+ for(sx in listOf(-1,1))for(sy in listOf(-1,1)){val path=Path();path.moveTo(x+sx*b,y+sy*a);path.lineTo(x+sx*a,y+sy*a);path.lineTo(x+sx*a,y+sy*b);c.drawPath(path,p)}
+ c.drawCircle(x,y,2*d,p)}
+ },LinearLayout.LayoutParams(0,(48*resources.displayMetrics.density).toInt(),1f))
  val cog=Button(this).apply{text="⚙";contentDescription="Menu"}
  top.addView(cog,LinearLayout.LayoutParams(0,-2,1f));root.addView(top)
  cog.setOnClickListener{PopupMenu(this,cog).apply{
