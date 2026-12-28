@@ -14,7 +14,9 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36"
       - name: Verify Android project exists
         run: test -f settings.gradle.kts || test -f settings.gradle
       - name: Test and build

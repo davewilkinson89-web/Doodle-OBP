@@ -31,11 +31,12 @@ class MainActivity:Activity(){
  val cog=Button(this).apply{text="⚙";contentDescription="Menu"}
  top.addView(cog,LinearLayout.LayoutParams(0,-2,1f));root.addView(top)
  cog.setOnClickListener{PopupMenu(this,cog).apply{
- listOf("Import image","Share drawing","Clear","Support the developer").forEach{menu.add(it)}
+ listOf("Import image","Share drawing","Clear","Privacy","Support the developer").forEach{menu.add(it)}
  setOnMenuItemClickListener{item->when(item.title.toString()){
  "Import image"->startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply{type="image/*";addCategory(Intent.CATEGORY_OPENABLE)},1)
  "Share drawing"->share()
  "Clear"->AlertDialog.Builder(this@MainActivity).setMessage("Clear drawing?").setNegativeButton("Cancel",null).setPositiveButton("Clear"){_,_->board.record();board.image=board.blank();board.resetZoom();save()}.show()
+ "Privacy"->AlertDialog.Builder(this@MainActivity).setTitle("Privacy").setMessage("Doodle OBP stores your current sketch on your device. Images you import and drawings you share are handled locally. The app does not send your drawings or personal data to Odd Bear Productions. Sharing opens the Android share sheet; optional tips open PayPal externally. Those services have their own privacy policies. Clearing the canvas or uninstalling removes the saved draft (exported copies remain). Questions: support@oddbear.co.uk.").setPositiveButton("OK",null).show()
  "Support the developer"->AlertDialog.Builder(this@MainActivity).setMessage("Leave an optional tip via PayPal. All features remain free.").setNegativeButton("Cancel",null).setPositiveButton("PayPal"){_,_->runCatching{startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.paypal.com/ncp/payment/79KXD7N5FF9D2")))} }.show()
  };true};show()}}
  val frame=FrameLayout(this);frame.addView(board,FrameLayout.LayoutParams(-1,-1));root.addView(frame,LinearLayout.LayoutParams(-1,0,1f))
@@ -55,7 +56,9 @@ class MainActivity:Activity(){
  panel.addView(SeekBar(this).apply{max=39;progress=board.thickness.toInt()-1;setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{override fun onProgressChanged(s:SeekBar?,p:Int,u:Boolean){board.thickness=(p+1).toFloat();label.text="Pen size: "+(p+1)+" px"};override fun onStartTrackingTouch(s:SeekBar?){};override fun onStopTrackingTouch(s:SeekBar?){} })})
  popup.showAsDropDown(pot,dp(-232),-pot.height-dp(190))
  }
- setContentView(root)
+ if(android.os.Build.VERSION.SDK_INT>=35) root.setOnApplyWindowInsetsListener{v,insets->
+ val bars=insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);insets}
+ setContentView(root);root.requestApplyInsets()
  }
  override fun onPause(){super.onPause();save()}
  private fun save(){if(::board.isInitialized)runCatching{val tmp=File(filesDir,"draft.tmp");tmp.outputStream().use{board.image.compress(Bitmap.CompressFormat.PNG,100,it)};tmp.renameTo(draft)}}
