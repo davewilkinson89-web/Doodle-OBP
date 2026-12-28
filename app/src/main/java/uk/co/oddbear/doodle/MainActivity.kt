@@ -22,7 +22,7 @@ class MainActivity:Activity(){
  fun row(vararg entries:Pair<String,()->Unit>){val r=LinearLayout(this);for((label,action) in entries)r.addView(Button(this).apply{text=label;isAllCaps=false;setOnClickListener{action()}},LinearLayout.LayoutParams(0,-2,1f));root.addView(r)}
  val top=LinearLayout(this)
  fun control(label:String,desc:String,action:()->Unit){top.addView(Button(this).apply{text=label;contentDescription=desc;setOnClickListener{action()}},LinearLayout.LayoutParams(0,-2,1f))}
- control("↶","Undo"){board.undo()};control("↷","Redo"){board.redo()};control("Reset","Reset view"){board.resetZoom()}
+ control("↶","Undo"){board.undo()};control("↷","Redo"){board.redo()};control("⛶","Reset view (does not clear drawing)"){board.resetZoom()}
  val cog=Button(this).apply{text="⚙";contentDescription="Menu"}
  top.addView(cog,LinearLayout.LayoutParams(0,-2,1f));root.addView(top)
  cog.setOnClickListener{PopupMenu(this,cog).apply{
